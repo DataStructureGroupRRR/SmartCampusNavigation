@@ -57,11 +57,14 @@ Classes and modules
     depth (edges from the root, root depth 0). A node never deletes anything.
   DepartmentTree (DepartmentTree.h/.cpp)
     Owns every node. Loads departments.txt, adds and searches departments,
-    prints the indented hierarchy and returns the preorder sequence. The
-    destructor deletes all nodes; copying is disabled so ownership is never
-    shared by accident.
+    prints the indented hierarchy, returns the preorder, postorder and
+    level-order sequences, and computes the statistics. A second vector,
+    nodes, holds every node in insertion order and is the owner: the
+    destructor deletes each entry once, with no recursion and no double
+    delete. Copying is disabled so ownership is never shared by accident.
   DepartmentMenu (DepartmentMenu.h/.cpp)
-    The four menu handlers (add, search, hierarchy, preorder). All prompting
+    The seven menu handlers (add, search, hierarchy, preorder, postorder,
+    level order, statistics), used by Final menu options 9-15. All prompting
     and messages for departments live here, which keeps main.cpp small.
   DepartmentUtil (DepartmentUtil.h/.cpp)
     Trim (spaces, tabs, \r), ASCII case-insensitive compare and field
@@ -79,15 +82,37 @@ Loading rules
   summary prints accepted and rejected counts. A missing file prints an error,
   is treated as empty, and the program continues.
 
-Searching and traversal
+Searching
   Search is a case-insensitive scan over the list of nodes (the spec requires
-  a hash table only for facility IDs). Preorder uses an explicit stack instead
-  of recursion, so a very deep hierarchy cannot overflow the call stack:
-  the root is visited, then children are pushed in reverse so the first child
-  is processed first. The indented display and the plain preorder sequence
-  both use the same traversal; display indents four spaces per depth level.
+  a hash table only for facility IDs).
+
+Traversals (all iterative, so a very deep hierarchy cannot overflow the
+call stack)
+  Preorder: an explicit stack of (node, depth) pairs. The root is visited,
+    then its children are pushed in reverse so the first child is processed
+    first. The indented display and the plain preorder sequence both use
+    this traversal; the display indents four spaces per depth level.
+  Postorder: a stack of (node, index of next child) pairs. The top node moves
+    on to its next unvisited child. When all of its children are finished,
+    the node is output and popped. Result: children left to right, then the
+    parent.
+  Level order: a std::queue. Dequeue a node, record it, then enqueue its
+    children in insertion order, so the tree is visited one depth level at
+    a time.
+
+Statistics
+  Total departments: size of the nodes vector.
+  Leaves: nodes whose child vector is empty (a root-only tree has 1 leaf).
+  Height: the largest depth reached in the preorder walk (root depth 0).
+    GetHeight() returns -1 for an empty tree, and the menu prints that as
+    "N/A" with total 0 and leaves 0.
+  These values are computed from the current tree on every request, so
+  departments added from the menu are included.
+
+Complexity (n = number of departments)
+  Traversals, leaf count and height are O(n). Search and add are O(n)
+  because of the name scan. The depth of one node is O(depth).
 
 Why a vector of children
   It is simple, keeps insertion order for free, and allows any number of
   children.
-

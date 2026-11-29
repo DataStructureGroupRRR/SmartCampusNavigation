@@ -128,3 +128,48 @@ void HandlePreorderTraversal(const DepartmentTree& tree) {
         cout << (i + 1) << ". " << names[i] << endl;
     }
 }
+
+// Shows the postorder sequence in the same numbered format as preorder.
+void HandlePostorderTraversal(const DepartmentTree& tree) {
+    if (tree.IsEmpty()) {
+        cout << "No departments are loaded." << endl;
+        return;
+    }
+
+    vector<string> names = tree.PostorderNames();
+    cout << "Postorder traversal:" << endl;
+    for (size_t i = 0; i < names.size(); ++i) {
+        cout << (i + 1) << ". " << names[i] << endl;
+    }
+}
+
+// Shows the level-order sequence in the same numbered format as preorder.
+void HandleLevelOrderTraversal(const DepartmentTree& tree) {
+    if (tree.IsEmpty()) {
+        cout << "No departments are loaded." << endl;
+        return;
+    }
+
+    vector<string> names = tree.LevelOrderNames();
+    cout << "Level-order traversal:" << endl;
+    for (size_t i = 0; i < names.size(); ++i) {
+        cout << (i + 1) << ". " << names[i] << endl;
+    }
+}
+
+// Shows total departments, leaves and height. An empty tree prints a
+// message plus zero totals and N/A for height (Section 6.6, TREE-8).
+void HandleDepartmentStatistics(const DepartmentTree& tree) {
+    if (tree.IsEmpty()) {
+        cout << "No departments are loaded." << endl;
+        cout << "Total departments: 0" << endl;
+        cout << "Leaf departments: 0" << endl;
+        cout << "Tree height: N/A" << endl;
+        return;
+    }
+
+    cout << "Department statistics:" << endl;
+    cout << "Total departments: " << tree.GetSize() << endl;
+    cout << "Leaf departments: " << tree.CountLeaves() << endl;
+    cout << "Tree height: " << tree.GetHeight() << endl;
+}

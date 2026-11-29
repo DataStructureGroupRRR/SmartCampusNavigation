@@ -209,10 +209,13 @@ int main(int argc, char* argv[]) {
                 HandlePreorderTraversal(departments);
                 break;
             case 13:
+                HandlePostorderTraversal(departments);
                 break;
             case 14:
+                HandleLevelOrderTraversal(departments);
                 break;
             case 15:
+                HandleDepartmentStatistics(departments);
                 break;
             case 16:
                 break;

@@ -23,6 +23,7 @@ test_results.txt. I wrote the graph/BFS design notes and the build, run and
 manual testing instructions. 
 
 Rainier Velasco
+Member C: Department tree, traversals, department statistics
 
 Modules:
   - DepartmentNode (include/DepartmentNode.h, src/DepartmentNode.cpp)
@@ -31,12 +32,39 @@ Modules:
   - DepartmentUtil (include/DepartmentUtil.h, src/DepartmentUtil.cpp)
   - departments.txt loading and validation, load summary for departments.txt
   - Department test data (testdata/dept_*), standalone test driver (tests/department_driver.cpp)
-  - Department section of design_document.txt and test_results.txt
+  - Department section of design_document.txt, test_results.txt and README.txt
 
-Features: general tree, load from departments.txt, add department,
-search department, indented hierarchy display, preorder traversal.
+Milestone 1 features: general tree, load from departments.txt, add department,
+search department, indented hierarchy display, preorder traversal, destructor
+that frees every node.
+
+Final features: postorder traversal, level-order traversal (with a queue),
+department statistics (total, leaves, height, including the empty and
+root-only cases), department menu options 9-15 in main.cpp, Final tree tests
+(C-28 to C-35) and a Valgrind run of the full program.
 
 Shared work: README, overall menu, test_results.txt, documentation review.
+
+Reflection:
+I built the department general tree: loading and validating departments.txt,
+adding and searching departments, the indented hierarchy, and the preorder,
+postorder and level-order traversals with the department statistics.
+Postorder is iterative and uses a stack that remembers each node's next
+child, and level order uses a queue, so siblings always stay in insertion
+order and a deep tree cannot overflow the call stack. I reviewed Roshan's
+CampusGraph module (review below). One bug I found and fixed was in
+postorder: I kept a reference to the top of the stack and then pushed the
+next child, but push_back can reallocate the vector and leave that reference
+dangling. I fixed it by advancing the child index before pushing the child
+and not using the old reference afterward.
+
+Code review 
+Reviewer: Rainier Velasco (Member C)
+Module reviewed: CampusGraph (Roshan Magar, Member B)
+The graph module is clear and works well. Connections are stored in both
+directions but counted once, and BFS gives the correct order and distances
+on the sample data. Suggestions: finish the shortest path and connectivity
+report for the Final, and make Exit option 0 to match the required menu.
 
 Rodrigo Martinez
 Member A

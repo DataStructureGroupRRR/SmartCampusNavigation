@@ -1,10 +1,12 @@
 // DepartmentTree.cpp
 // Purpose: Implementation of the general department tree: loading and
 //          validating departments.txt, adding/searching departments, the
-//          indented hierarchy display and preorder traversal.
+//          indented hierarchy display, the three traversals (preorder,
+//          postorder, level order) and the department statistics.
 // Author: Rainier Velasco
 
 #include <fstream>
+#include <queue>
 
 #include "DepartmentTree.h"
 #include "DepartmentUtil.h"
@@ -225,6 +227,85 @@ vector<string> DepartmentTree::PreorderNames() const {
         names.push_back(order[i].first->GetName());
     }
     return names;
+}
+
+// Iterative postorder: children left to right, then the node.
+// Each stack entry remembers which child to visit next; a node is output
+// only after all of its children have been finished.
+vector<string> DepartmentTree::PostorderNames() const {
+    vector<string> names;
+    if (root == nullptr) {
+        return names;
+    }
+
+    vector<pair<const DepartmentNode*, size_t> > stack;
+    stack.push_back(make_pair(static_cast<const DepartmentNode*>(root), size_t(0)));
+
+    while (!stack.empty()) {
+        pair<const DepartmentNode*, size_t>& top = stack.back();
+        const vector<DepartmentNode*>& kids = top.first->GetChildren();
+
+        if (top.second < kids.size()) {
+            const DepartmentNode* next = kids[top.second];
+            ++top.second; // advance before push_back (push may move the vector)
+            stack.push_back(make_pair(next, size_t(0)));
+        } else {
+            names.push_back(top.first->GetName());
+            stack.pop_back();
+        }
+    }
+    return names;
+}
+
+// Level-order (breadth-first) using a queue: dequeue a node, record it,
+// then enqueue its children in insertion order.
+vector<string> DepartmentTree::LevelOrderNames() const {
+    vector<string> names;
+    if (root == nullptr) {
+        return names;
+    }
+
+    queue<const DepartmentNode*> pending;
+    pending.push(root);
+
+    while (!pending.empty()) {
+        const DepartmentNode* current = pending.front();
+        pending.pop();
+        names.push_back(current->GetName());
+
+        const vector<DepartmentNode*>& kids = current->GetChildren();
+        for (size_t i = 0; i < kids.size(); ++i) {
+            pending.push(kids[i]);
+        }
+    }
+    return names;
+}
+
+// Counts nodes with no children. The owner vector holds every node once.
+int DepartmentTree::CountLeaves() const {
+    int leaves = 0;
+    for (size_t i = 0; i < nodes.size(); ++i) {
+        if (nodes[i]->IsLeaf()) {
+            ++leaves;
+        }
+    }
+    return leaves;
+}
+
+// Height = largest depth found during a preorder walk; -1 if empty.
+int DepartmentTree::GetHeight() const {
+    if (root == nullptr) {
+        return -1;
+    }
+
+    int height = 0;
+    vector<pair<const DepartmentNode*, int> > order = PreorderWithDepth();
+    for (size_t i = 0; i < order.size(); ++i) {
+        if (order[i].second > height) {
+            height = order[i].second;
+        }
+    }
+    return height;
 }
 
 // Prints one department per line, indented four spaces per depth level.

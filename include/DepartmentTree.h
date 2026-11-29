@@ -1,7 +1,8 @@
 // DepartmentTree.h
 // Purpose: General tree of academic departments (any number of children per
 //          node). Loads departments.txt, supports adding and searching
-//          departments, indented hierarchy display and preorder traversal.
+//          departments, indented hierarchy display, preorder, postorder and
+//          level-order traversals, and statistics (total, leaves, height).
 //          The tree owns every node and releases them in its destructor.
 // Author: Rainier Velasco
 
@@ -55,6 +56,22 @@ class DepartmentTree {
 
         // Returns department names in preorder (siblings in insertion order).
         std::vector<std::string> PreorderNames() const;
+
+        // Returns department names in postorder: each node's children (left to
+        // right, insertion order) are visited before the node itself.
+        std::vector<std::string> PostorderNames() const;
+
+        // Returns department names in level order (breadth first, top level
+        // down, siblings in insertion order). Uses a std::queue.
+        std::vector<std::string> LevelOrderNames() const;
+
+        // Number of departments with no children (0 for an empty tree,
+        // 1 for a root-only tree).
+        int CountLeaves() const;
+
+        // Maximum depth of any department (root-only tree is 0).
+        // Returns -1 for an empty tree, which the menu shows as "N/A".
+        int GetHeight() const;
 
     private:
         // Returns (node, depth) pairs in preorder using an explicit stack.

@@ -38,4 +38,19 @@ Manual graph test:
   6. Run with a nonexistent data-directory argument to check missing files.
 See test_results.txt for exact input sequences, expected and actual outcomes.
 
-
+Department tree (Member C, Rainier Velasco)
+  Modules: DepartmentNode, DepartmentTree, DepartmentMenu, DepartmentUtil.
+  General tree: each node keeps a vector of child pointers (any number of
+  children, insertion order). The tree owns every node and frees them in
+  its destructor.
+  Final menu options:
+    9 add department      10 search department    11 hierarchy (indented)
+    12 preorder           13 postorder            14 level order (queue)
+    15 department statistics (total, leaves, height; N/A when empty)
+  Manual department test:
+    1. Run with data/ and choose 11, 12, 13, 14 and 15
+       (expected statistics: 7 departments, 4 leaves, height 2).
+    2. Run with testdata/dept_empty and choose 15 (height N/A), then 9 to add
+       a root (no parent prompt), then 15 again.
+    3. Run with testdata/dept_rootonly and testdata/dept_deep and repeat 13-15.
+  See test_results.txt (C-01 to C-36) for exact inputs and outputs.
