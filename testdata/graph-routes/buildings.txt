@@ -1,0 +1,6 @@
+# Two equally short routes, plus an isolated building.
+Start
+Right
+Left
+Finish
+Lone

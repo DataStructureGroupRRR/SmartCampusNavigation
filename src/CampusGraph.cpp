@@ -8,6 +8,7 @@
 #include <fstream>
 #include <sstream>
 #include <queue>
+#include <algorithm>
 
 #include "StringUtil.h"
 
@@ -291,5 +292,126 @@ void CampusGraph::DisplayReachable(const std::string& startName) const {
     }
 
     cout << "Reachable: " << visits.size() << " of " << BuildingCount() << " buildings." << endl;
+}
+
+// Track each building's first BFS parent so ties keep neighbor insertion order.
+void CampusGraph::DisplayShortestPath(const string& startName,
+                                      const string& destinationName) const {
+    const string start = Trim(startName);
+    const string destination = Trim(destinationName);
+    bool invalid = false;
+    const int startIndex = FindBuilding(start);
+    const int destinationIndex = FindBuilding(destination);
+    if (start.empty()) {
+        cout << "Error: Starting building name cannot be empty." << endl;
+        invalid = true;
+    } else if (startIndex == -1) {
+        cout << "Error: Unknown starting building \"" << start << "\"." << endl;
+        invalid = true;
+    }
+    if (destination.empty()) {
+        cout << "Error: Destination building name cannot be empty." << endl;
+        invalid = true;
+    } else if (destinationIndex == -1) {
+        cout << "Error: Unknown destination building \"" << destination << "\"." << endl;
+        invalid = true;
+    }
+    if (invalid) {
+        return;
+    }
+
+    vector<int> parent(BuildingCount(), -1);
+    queue<int> pending;
+    parent[startIndex] = startIndex; // A parent also marks a building visited.
+    pending.push(startIndex);
+    while (!pending.empty() && parent[destinationIndex] == -1) {
+        const int current = pending.front();
+        pending.pop();
+        for (int neighbor : connections[current]) {
+            if (parent[neighbor] == -1) {
+                parent[neighbor] = current;
+                pending.push(neighbor);
+            }
+        }
+    }
+    if (parent[destinationIndex] == -1) {
+        cout << "No path exists from \"" << buildings[startIndex]
+             << "\" to \"" << buildings[destinationIndex] << "\"." << endl;
+        return;
+    }
+
+    vector<int> path;
+    for (int current = destinationIndex; ; current = parent[current]) {
+        path.push_back(current);
+        if (current == startIndex) {
+            break;
+        }
+    }
+    reverse(path.begin(), path.end());
+    cout << "Shortest path:" << endl;
+    for (int index : path) {
+        cout << buildings[index] << endl;
+    }
+    cout << "Number of connections: " << path.size() - 1 << endl;
+}
+
+// Explore each unvisited component once, including isolated vertices.
+void CampusGraph::DisplayConnectivityReport() const {
+    cout << "Graph connectivity report:" << endl;
+    cout << "Total buildings: " << BuildingCount() << endl;
+    cout << "Total connections: " << ConnectionCount() << endl;
+    if (buildings.empty()) {
+        cout << "No buildings in the graph." << endl;
+        cout << "Highest degree: N/A" << endl;
+        cout << "Isolated buildings: None" << endl;
+        cout << "Connected components: 0" << endl;
+        return;
+    }
+
+    int highestDegree = 0;
+    for (int i = 0; i < BuildingCount(); ++i) {
+        highestDegree = max(highestDegree, Degree(i));
+    }
+    cout << "Highest degree (" << highestDegree << "): ";
+    bool first = true;
+    for (int i = 0; i < BuildingCount(); ++i) {
+        if (Degree(i) == highestDegree) {
+            if (!first) cout << ", ";
+            cout << buildings[i];
+            first = false;
+        }
+    }
+    cout << endl << "Isolated buildings: ";
+    first = true;
+    for (int i = 0; i < BuildingCount(); ++i) {
+        if (Degree(i) == 0) {
+            if (!first) cout << ", ";
+            cout << buildings[i];
+            first = false;
+        }
+    }
+    if (first) cout << "None";
+    cout << endl;
+
+    vector<bool> visited(BuildingCount(), false);
+    int components = 0;
+    for (int i = 0; i < BuildingCount(); ++i) {
+        if (visited[i]) continue;
+        ++components;
+        queue<int> pending;
+        visited[i] = true;
+        pending.push(i);
+        while (!pending.empty()) {
+            const int current = pending.front();
+            pending.pop();
+            for (int neighbor : connections[current]) {
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    pending.push(neighbor);
+                }
+            }
+        }
+    }
+    cout << "Connected components: " << components << endl;
 }
 

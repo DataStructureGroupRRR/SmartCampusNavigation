@@ -1,8 +1,10 @@
 Smart Campus Navigation and Facility Analytics System
 
-C++ campus facility, graph and department project. This checkout currently has
-working M1 graph display, degree statistics and BFS reachability. Facility and
-department menu integration remains team work; their menu entries say so.
+C++ campus facility, graph and department project. The graph features include
+building and neighbor display, degree statistics, BFS reachability, shortest
+paths and a connectivity report. Department features are described below.
+Facility name/category search, the category report and custom hash-table ID
+lookup still need to be completed by the facility module owner.
 
 Build from the project root with CMake and a C++11-compatible compiler:
   cmake -S . -B build
@@ -16,27 +18,50 @@ The existing Windows VS Code launch configuration uses build/ninja; build it:
 
 The optional first argument selects the data directory; the default is data/.
 Paths are relative to the working directory, so run from the project root.
-Graph options: 3 display, 4 counts/degrees, 5 BFS; 0 exits.
-The remaining M1 menu entries await integration by their module owners.
+Final graph menu options:
+  5  View campus graph
+  6  Display graph counts and degrees
+  7  Find reachable buildings (BFS)
+  8  Find shortest path (BFS)
+  17 Graph connectivity report
+  0  Exit
+Building names can contain spaces. Matching ignores capitalization and spaces
+at the beginning or end. Shortest paths show one building per line and the
+number of connections. When routes tie, neighbor insertion order decides which
+one is shown. The connectivity report lists totals, all highest-degree ties,
+isolated buildings and the number of connected components.
 
 Layout:
   src/ and include/ : C++ implementations and headers
   data/            : unchanged instructor starter data
-  testdata/        : separate graph validation and empty fixtures
+  testdata/        : separate graph validation, empty and route-tie test data
   test_results.txt : actual graph/menu test output 
   design_document.txt : current graph/BFS design notes
 
-Manual graph test:
-  1. Run with the default data directory. Choose 3 to inspect the graph,
-     then 4 to check counts and degrees.
-  2. Choose 5 and enter Library; repeat with Observatory and an unknown name.
-  3. Try blank input, letters and an out-of-range menu number, then choose 4
-     to confirm the menu still works. Choose 0 to exit.
-  4. Run with testdata/graph-validation and repeat options 3, 4 and 5.
-     Try Island and Alpha Hall as BFS starts.
-  5. Run with testdata/graph-empty to check empty-graph behavior.
-  6. Run with a nonexistent data-directory argument to check missing files.
-See test_results.txt for exact input sequences, expected and actual outcomes.
+Manual graph tests:
+  1. Run with the default data directory. Choose 5 to inspect the graph,
+     then 6 to check counts and degrees (7 buildings and 6 connections).
+  2. Choose 7 and enter Library; repeat with Observatory and an unknown name.
+     Library reaches 6 of 7 buildings; Observatory reaches only itself.
+  3. Try blank input, letters and an out-of-range menu number, then choose 6
+     to confirm the menu still works after an error.
+  4. Choose 8 and enter Library, then Gym. The route should go through Student
+     Union and use 2 connections. Also try the same building twice, an unknown
+     endpoint and Library to Observatory (no path).
+  5. Choose 17. Student Union has the highest degree (3), Observatory is isolated,
+     and the sample graph has 2 connected components.
+  6. Run with testdata/graph-validation and repeat options 5, 6, 7 and 17.
+     Try Island and Alpha Hall as BFS starts and check the rejected records.
+  7. Run with testdata/graph-routes. Choose 8 with Start and Finish; the route
+     must go through Right, not Left. Option 17 should show four buildings tied
+     at degree 2, Lone as isolated and 2 components.
+  8. Run with testdata/graph-empty to check empty-graph behavior. For missing
+     files, use a nonexistent directory such as testdata/graph-missing.
+  9. Choose 0 to exit cleanly.
+No separate test script is needed. See the B-F1 through B-F16 entries in
+test_results.txt for the Final inputs, expected results and actual output.
+All 16 recorded graph/menu checks passed locally on Windows. CELL verification
+is still outstanding. Earlier M1 test entries use the old menu numbers.
 
 Department tree (Member C, Rainier Velasco)
   Modules: DepartmentNode, DepartmentTree, DepartmentMenu, DepartmentUtil.

@@ -1,0 +1,5 @@
+# Right deliberately comes before Left.
+Start|Right
+Start|Left
+Right|Finish
+Left|Finish

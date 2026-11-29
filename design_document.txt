@@ -1,4 +1,4 @@
-﻿Smart Campus Navigation - Milestone 1 Design
+Smart Campus Navigation - Design Notes
 Roshan Magar - Campus graph, BFS and shared menu integration
 
 Graph representation
@@ -35,10 +35,37 @@ uses a scan of the name vector; duplicate-edge checks scan the neighbor list.
 Shared helpers and menu
 StringUtil handles trimming, ASCII case comparison, splitting fields and
 recognizing blank/comment lines. main.cpp loads the graph, prints its load
-summaries and calls graph actions through M1 options 3, 4 and 5.
+summaries and calls graph actions through Final options 5, 6 and 7.
 Menu input is read as a full line, so blank input, letters, out-of-range
 numbers and trailing text can be rejected without breaking the next prompt.
 Building prompts accept spaces, and end-of-input exits cleanly.
+
+Shortest paths (Final option 8)
+I used BFS again because every walkway counts as one connection. A parent
+vector starts at -1 for each building. Setting the start's parent to itself
+marks it visited, and each new neighbor gets its parent before entering the
+queue. The first route found is shortest. Keeping the existing neighbor
+order also makes ties predictable; Library to Gym goes through Student Union.
+
+Once the destination is reached, I follow the parent indices back to the start
+and reverse that list. The program prints one building per line and the number
+of connections, which is the path length minus one. Matching ignores case and
+outer whitespace. Unknown endpoints are identified, blank names are rejected,
+and a disconnected destination gives a no-path message. Using the same building
+for both endpoints prints that building with zero connections.
+
+Connectivity report (Final option 17)
+The report reads the same adjacency lists used by display and BFS. It finds
+the largest degree, then prints every building with that degree in file order.
+Buildings with no neighbors are listed as isolated; if there are none, it
+prints None. To count components, I start a queue traversal at each unvisited
+building and mark all buildings it reaches. Each new traversal counts as one
+component, so an isolated building counts as a component on its own.
+
+An empty graph reports zero buildings, connections and components, with highest
+degree shown as N/A. Shortest-path BFS and component counting each take
+O(V + E) time and O(V) extra space. No second graph or hard-coded totals are
+needed. Final menu options are 1-17, with 0 to exit.
 
 ===========================================================
 

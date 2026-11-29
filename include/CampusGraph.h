@@ -61,6 +61,13 @@ class CampusGraph {
         // Runs BFS for a typed building name, printing each reachable building and its distance in insertion order. If the building is not found, prints an error message
         void DisplayReachable(const std:: string& startName)const;
 
+        // Prints a shortest route using BFS; ties follow neighbor insertion order.
+        void DisplayShortestPath(const std::string& startName,
+                                 const std::string& destinationName) const;
+
+        // Prints totals, all highest-degree buildings, isolated buildings and components.
+        void DisplayConnectivityReport() const;
+
         private:
             std::vector<std::string> buildings;
             std::vector<std::vector<int>> connections;

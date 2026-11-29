@@ -1,4 +1,4 @@
-﻿Smart Campus Navigation - Milestone 1 Contributions
+Smart Campus Navigation - Contributions
 
 Name: Roshan Magar
 GitHub/commit account: RoshanMagar17
@@ -21,6 +21,22 @@ updated the M1 menu numbering and improved input recovery.
 I added separate graph test data and recorded ten graph/menu tests in
 test_results.txt. I wrote the graph/BFS design notes and the build, run and
 manual testing instructions. 
+
+For the Final, I added BFS shortest paths with parent tracking and a graph
+connectivity report. The report includes tied highest-degree buildings,
+isolated buildings and connected components. I connected these to options 8
+and 17 and restored Exit to option 0. I also added a separate route-tie test
+dataset and recorded fresh graph and menu results using the Final numbering.
+
+Reflection:
+I built the campus graph, BFS reachability, shortest paths and connectivity
+report, using the same adjacency lists for all of them. I reviewed the graph
+menu integration and checked that errors return control to the menu without
+breaking the next operation. One bug I fixed was the exit choice: after the
+menu was reordered, it used 18 instead of the required 0, so I updated the
+display, validation and switch case together. Testing two equally short routes
+helped me see why keeping neighbor insertion order matters for predictable
+results.
 
 Rainier Velasco
 Member C: Department tree, traversals, department statistics

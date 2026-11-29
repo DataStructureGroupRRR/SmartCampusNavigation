@@ -110,7 +110,7 @@ int main(int argc, char* argv[]) {
              << "15.\tDepartment statistics\n"
              << "16.\tFacility category report\n"
              << "17.\tGraph connectivity report\n"
-             << "18.\tExit\n\n"
+             << "0.\tExit\n\n"
              << "Select an action: " << flush;
 
         string line;
@@ -120,8 +120,8 @@ int main(int argc, char* argv[]) {
         }
         istringstream input(line);
         string extra;
-        if (!(input >> choice) || (input >> extra) || choice < 1 || choice > 18) {
-            cout << "Error: Please enter a whole number between 1 and 18.\n\n";
+        if (!(input >> choice) || (input >> extra) || choice < 0 || choice > 17) {
+            cout << "Error: Please enter a whole number between 0 and 17.\n\n";
             continue;
         }
 
@@ -194,8 +194,26 @@ int main(int argc, char* argv[]) {
                 graph.DisplayReachable(start);
                 break;
             }
-            case 8:
+            case 8: {
+                string start;
+                string destination;
+                cout << "Enter starting building: " << flush;
+                if (!getline(cin, start)) {
+                    cout << "\nInput ended. Goodbye." << endl;
+                    return 0;
+                }
+                if (Trim(start).empty()) {
+                    cout << "Error: Starting building name cannot be empty." << endl;
+                    break;
+                }
+                cout << "Enter destination building: " << flush;
+                if (!getline(cin, destination)) {
+                    cout << "\nInput ended. Goodbye." << endl;
+                    return 0;
+                }
+                graph.DisplayShortestPath(start, destination);
                 break;
+            }
             case 9:
                 HandleAddDepartment(departments);
                 break;
@@ -220,8 +238,9 @@ int main(int argc, char* argv[]) {
             case 16:
                 break;
             case 17:
+                graph.DisplayConnectivityReport();
                 break;
-            case 18:
+            case 0:
                 cout << "Thank you for using our navigation service! Goodbye." << endl;
                 return 0;
             default:
