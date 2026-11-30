@@ -86,3 +86,5 @@ Rodrigo Martinez
 Member A
 
 File loading and facility organization
+Facility search
+Facility report
