@@ -5,6 +5,8 @@
 
 class Facility {
     public:
+        Facility();
+
         Facility(
             const std::string& id, 
             const std::string& name, 

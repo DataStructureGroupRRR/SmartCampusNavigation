@@ -6,6 +6,7 @@
 
 #include "Building.h"
 #include "Facility.h"
+#include "Facilities.h"
 #include "StringUtil.h"
 #include "CampusGraph.h"
 #include "DepartmentTree.h"
@@ -15,27 +16,11 @@
 using namespace std;
 using namespace scn;
 
-// TODO: Rodrigo add sorting algorithm
-int findPlaceBuilding(const vector<Building>& buildings, const string& name) {
-    int i = 0;
-    int compare = 0;
-    for (; i < buildings.size(); ++i) {
-        compare = CompareStrings(name, buildings.at(i).GetName());
-        if (compare == 0) {
-            return -1;
-        } else if (compare < 0) {
-            break;
-        }
-    }
-
-    return i;
-}
-
 void readBuildings(ifstream& file, vector<Building>& buildings) {
     string name;
     int placeIdx = 0;
     while (getline(file, name)) {
-        if (name.front() == '#' || (placeIdx = findPlaceBuilding(buildings, name)) == -1) {
+        if (name.front() == '#' || (placeIdx = Building::FindPlaceBuilding(buildings, name)) == -1) {
             continue;
         }
         buildings.insert(buildings.begin() + placeIdx, Building(name));
@@ -49,7 +34,7 @@ void readFacilities(ifstream& file, const vector<Building>& buildings, vector<Fa
     string cat;
 
     while (getline(file, id, '|') && getline(file, name, '|') && getline(file, build, '|') && getline(file, cat)) {
-        if (id.front() != 'F' || findPlaceBuilding(buildings, build) != -1) {
+        if (id.front() != 'F' || Building::FindPlaceBuilding(buildings, build) != -1) {
             continue;
         }
 
@@ -75,16 +60,16 @@ int main(int argc, char* argv[]) {
     vector<Building> buildings;
     for (int i = 0; i < graph.BuildingCount(); ++i) {
         const string& name = graph.BuildingName(i);
-        int position = findPlaceBuilding(buildings, name);
+        int position = Building::FindPlaceBuilding(buildings, name);
         buildings.insert(buildings.begin() + position, Building(name));
     }
-
-    vector<Facility> facilities;
+    
+    Facilities facilities(10);
     ifstream fFile(dataDir + "/facilities.txt");
     if (!fFile.is_open()) {
         cerr << "Error: Could not open file " << dataDir << "/facilities.txt" << endl;
     } else {
-        readFacilities(fFile, buildings, facilities);
+        facilities.ReadFacilities(fFile, buildings);
     }
 
     // Load departments after facilities; the loader prints its summary.
@@ -126,55 +111,25 @@ int main(int argc, char* argv[]) {
         }
 
         switch (choice) {
-            case 1: {
-                if (facilities.empty()) {
-                    cout << "No facilities available." << endl;
-                    break;
-                }
+            case 1:
+                facilities.ViewFacilities();
+                break;
 
-                cout << "All Facilities:" << endl;
-
-                for (const Facility& facility : facilities) {
-                    cout << "ID: " << facility.GetId() << endl;
-                    cout << "Name: " << facility.GetName() << endl;
-                    cout << "Building: " << facility.GetBuildingName() << endl;
-                    cout << "Category: " << facility.GetCategory() << endl;
-                    cout << "------------------------" << endl;
+            case 2:
+                if (!facilities.HandleSearchById()) {
+                    return 1;
                 }
                 break;
-            }
-
-            case 2: {
-                string searchId;
-                cout << "Enter facility ID: ";
-                if (!getline(cin, searchId)) {
-                    cout << "\nInput ended. Goodbye." << endl;
-                    return 0;
-                }
-
-                bool found = false;
-
-                for (const Facility& facility : facilities) {
-                    if (facility.GetId() == searchId) {
-                        cout << "Facility found:" << endl;
-                        cout << "ID: " << facility.GetId() << endl;
-                        cout << "Name: " << facility.GetName() << endl;
-                        cout << "Building: " << facility.GetBuildingName() << endl;
-                        cout << "Category: " << facility.GetCategory() << endl;
-                        found = true;
-                        break;
-                    }
-                }
-
-                if (!found) {
-                    cout << "Facility not found." << endl;
-                }
-                break;
-            }
 
             case 3:
+                if (!facilities.HandleSearchByName()) {
+                    return 1;
+                }
                 break;
             case 4:
+                if (!facilities.HandleSearchByCategory()) {
+                    return 1;
+                }
                 break;
 
             case 5:
@@ -236,6 +191,7 @@ int main(int argc, char* argv[]) {
                 HandleDepartmentStatistics(departments);
                 break;
             case 16:
+                facilities.ViewCategoryReport();
                 break;
             case 17:
                 graph.DisplayConnectivityReport();

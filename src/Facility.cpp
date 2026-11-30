@@ -11,6 +11,10 @@ Facility::Facility(
     
 }
 
+Facility::Facility() : Facility("", "", "", "") {
+    
+}
+
 const string& Facility::GetId() const {
     return id;
 }

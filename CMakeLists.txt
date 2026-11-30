@@ -11,6 +11,7 @@ set(SOURCE_FILES
     "src/DepartmentNode.cpp"
     "src/DepartmentTree.cpp"
     "src/DepartmentUtil.cpp"
+    "src/Facilities.cpp"
     "src/Facility.cpp"
     "src/main.cpp"
     "src/StringUtil.cpp"
